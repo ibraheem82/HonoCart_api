@@ -33,7 +33,7 @@ lerna-debug.log*
 .DS_Store
 
 # Documentation/temp files
-*.html
+
 CODEBASE_EXPLANATION.md
 
 # Database files

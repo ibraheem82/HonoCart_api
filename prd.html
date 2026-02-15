@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRD: Headless E-commerce API</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E64A19', /* Hono Flame Orange */
+                        secondary: '#1e293b',
+                        surface: '#f8fafc',
+                        paystack: '#0BA4DB', /* Paystack Blue */
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        code, pre { font-family: 'JetBrains Mono', monospace; }
+        .sidebar-link.active { background-color: #ffedd5; color: #c2410c; border-right: 3px solid #E64A19; }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body class="bg-gray-50 text-slate-800 antialiased">
+
+<div class="flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col z-10">
+        <div class="p-6 border-b border-gray-100 flex items-center gap-3">
+            <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold">
+                <i class="fa-solid fa-fire"></i>
+            </div>
+            <span class="font-bold text-lg tracking-tight">HonoCart API</span>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <li><a href="#overview" class="sidebar-link active flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-slate-600 hover:bg-orange-50 hover:text-primary transition-colors"><i class="fa-solid fa-compass w-4"></i> Overview</a></li>
+                <li><a href="#architecture" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-slate-600 hover:bg-orange-50 hover:text-primary transition-colors"><i class="fa-solid fa-layer-group w-4"></i> Architecture</a></li>
+                <li><a href="#database" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-slate-600 hover:bg-orange-50 hover:text-primary transition-colors"><i class="fa-solid fa-database w-4"></i> Database Schema</a></li>
+                <li><a href="#auth" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-slate-600 hover:bg-orange-50 hover:text-primary transition-colors"><i class="fa-solid fa-lock w-4"></i> Authentication</a></li>
+                <li><a href="#features" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-slate-600 hover:bg-orange-50 hover:text-primary transition-colors"><i class="fa-solid fa-list-check w-4"></i> Functional Specs</a></li>
+                <li><a href="#api" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-slate-600 hover:bg-orange-50 hover:text-primary transition-colors"><i class="fa-solid fa-code w-4"></i> API Endpoints</a></li>
+                <li><a href="#payments" class="sidebar-link flex items-center gap-3 px-6 py-2.5 text-sm font-medium text-slate-600 hover:bg-orange-50 hover:text-primary transition-colors"><i class="fa-solid fa-money-bill-wave w-4"></i> Payments</a></li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-gray-100">
+            <div class="bg-gray-50 rounded p-3 text-xs text-gray-500">
+                <p class="font-semibold mb-1">Status</p>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                    <span class="w-1.5 h-1.5 mr-1.5 bg-green-500 rounded-full"></span> Approved
+                </span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto h-full scroll-smooth">
+        <div class="max-w-5xl mx-auto p-8 lg:p-12 space-y-12">
+
+            <header class="border-b border-gray-200 pb-8">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-900 mb-2">Product Requirements Document</h1>
+                        <p class="text-lg text-slate-500">Project: Headless E-commerce API (Monolith)</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm text-gray-500">Version 1.1</div>
+                        <div class="text-sm text-gray-500">Updated: Feb 07, 2026</div>
+                    </div>
+                </div>
+            </header>
+
+            <section id="overview" class="scroll-mt-10">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="text-primary">01</span> Project Overview
+                </h2>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-4">
+                    <p class="text-gray-600 leading-relaxed">
+                        This project is a high-performance, serverless <strong>Headless E-commerce API</strong> designed to handle high-traffic spikes typical of flash sales. It decouples the backend logic from the frontend, allowing any client (Web, Mobile, POS) to consume product data and process orders.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div class="p-4 bg-blue-50 rounded-lg border border-blue-100">
+                            <h3 class="font-semibold text-blue-800 mb-2"><i class="fa-solid fa-bullseye mr-2"></i>Primary Goal</h3>
+                            <p class="text-sm text-blue-700">Build a cost-effective, auto-scaling backend that handles complex order transactions with strict data consistency using Cloudflare D1.</p>
+                        </div>
+                        <div class="p-4 bg-purple-50 rounded-lg border border-purple-100">
+                            <h3 class="font-semibold text-purple-800 mb-2"><i class="fa-solid fa-trophy mr-2"></i>Success Metrics</h3>
+                            <ul class="text-sm text-purple-700 list-disc list-inside">
+                                <li>Sub-100ms API response time (Edge cached)</li>
+                                <li>Zero over-selling of inventory during concurrent requests</li>
+                                <li>$0.00 infrastructure cost for first 100k requests</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="architecture" class="scroll-mt-10">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="text-primary">02</span> Technical Architecture
+                </h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-lg border border-gray-200 text-center hover:shadow-md transition-shadow">
+                        <div class="text-4xl text-orange-500 mb-3"><i class="fa-solid fa-fire"></i></div>
+                        <h3 class="font-bold text-gray-800">Hono.js</h3>
+                        <p class="text-xs text-gray-500 mt-1">Web Framework</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border border-gray-200 text-center hover:shadow-md transition-shadow">
+                        <div class="text-4xl text-yellow-500 mb-3"><i class="fa-solid fa-bolt"></i></div>
+                        <h3 class="font-bold text-gray-800">Cloudflare</h3>
+                        <p class="text-xs text-gray-500 mt-1">Workers & D1</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border border-gray-200 text-center hover:shadow-md transition-shadow">
+                        <div class="text-4xl text-blue-500 mb-3"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h3 class="font-bold text-gray-800">Zod</h3>
+                        <p class="text-xs text-gray-500 mt-1">Validation</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border border-gray-200 text-center hover:shadow-md transition-shadow">
+                        <div class="text-4xl text-paystack mb-3"><i class="fa-solid fa-layer-group"></i></div>
+                        <h3 class="font-bold text-gray-800">Paystack</h3>
+                        <p class="text-xs text-gray-500 mt-1">Payments</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="database" class="scroll-mt-10">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="text-primary">03</span> Database Schema (D1 SQL)
+                </h2>
+                <div class="bg-slate-900 rounded-xl overflow-hidden shadow-lg">
+                    <div class="p-4 bg-slate-800 border-b border-slate-700 flex justify-between items-center">
+                        <span class="text-slate-300 font-mono text-sm"><i class="fa-solid fa-table mr-2"></i>schema.sql</span>
+                    </div>
+                    <div class="p-6 overflow-x-auto">
+                        
+                        <div class="mb-8">
+                            <h4 class="text-orange-400 font-mono mb-2 font-bold text-sm uppercase tracking-wider">Table: Users</h4>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-xs text-slate-400 border-b border-slate-700">
+                                        <th class="py-2">Column</th>
+                                        <th class="py-2">Type</th>
+                                        <th class="py-2">Constraints</th>
+                                        <th class="py-2">Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm text-slate-300 font-mono">
+                                    <tr class="border-b border-slate-800">
+                                        <td class="py-2 text-white">id</td>
+                                        <td>TEXT</td>
+                                        <td class="text-yellow-400">PK</td>
+                                        <td>UUID (nanoid)</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800">
+                                        <td class="py-2 text-white">email</td>
+                                        <td>TEXT</td>
+                                        <td class="text-blue-400">UNIQUE</td>
+                                        <td>User email address</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800">
+                                        <td class="py-2 text-white">role</td>
+                                        <td>TEXT</td>
+                                        <td>DEFAULT 'customer'</td>
+                                        <td>'admin' or 'customer'</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mb-8">
+                            <h4 class="text-orange-400 font-mono mb-2 font-bold text-sm uppercase tracking-wider">Table: Products</h4>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-xs text-slate-400 border-b border-slate-700">
+                                        <th class="py-2">Column</th>
+                                        <th class="py-2">Type</th>
+                                        <th class="py-2">Constraints</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm text-slate-300 font-mono">
+                                    <tr class="border-b border-slate-800">
+                                        <td class="py-2 text-white">id</td>
+                                        <td>TEXT</td>
+                                        <td class="text-yellow-400">PK</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800">
+                                        <td class="py-2 text-white">slug</td>
+                                        <td>TEXT</td>
+                                        <td class="text-blue-400">UNIQUE, INDEX</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800">
+                                        <td class="py-2 text-white">price_cents</td>
+                                        <td>INTEGER</td>
+                                        <td>NOT NULL</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800">
+                                        <td class="py-2 text-white">inventory_count</td>
+                                        <td>INTEGER</td>
+                                        <td>DEFAULT 0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div>
+                            <h4 class="text-orange-400 font-mono mb-2 font-bold text-sm uppercase tracking-wider">Table: Orders</h4>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-xs text-slate-400 border-b border-slate-700">
+                                        <th class="py-2">Column</th>
+                                        <th class="py-2">Type</th>
+                                        <th class="py-2">Constraints</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm text-slate-300 font-mono">
+                                    <tr class="border-b border-slate-800">
+                                        <td class="py-2 text-white">id</td>
+                                        <td>TEXT</td>
+                                        <td class="text-yellow-400">PK</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800">
+                                        <td class="py-2 text-white">user_id</td>
+                                        <td>TEXT</td>
+                                        <td class="text-purple-400">FK (Users.id)</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800">
+                                        <td class="py-2 text-white">status</td>
+                                        <td>TEXT</td>
+                                        <td>ENUM('pending', 'paid', 'shipped')</td>
+                                    </tr>
+                                    <tr class="border-b border-slate-800">
+                                        <td class="py-2 text-white">paystack_reference</td>
+                                        <td>TEXT</td>
+                                        <td class="text-blue-400">UNIQUE</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section id="auth" class="scroll-mt-10">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="text-primary">04</span> Authentication & Security
+                </h2>
+                <div class="bg-white p-6 rounded-xl border border-gray-200">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="flex-1 space-y-4">
+                            <h3 class="font-bold text-lg text-gray-800">Strategy: JWT (JSON Web Tokens)</h3>
+                            <p class="text-sm text-gray-600">Since Cloudflare Workers are stateless, we will use HTTP-only cookies to store JWTs. This prevents XSS attacks on the client side.</p>
+                            
+                            <ul class="space-y-3 mt-4">
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-check-circle text-green-500 mt-1"></i>
+                                    <div class="text-sm">
+                                        <span class="font-semibold block text-gray-800">Password Hashing</span>
+                                        Using <code>bcryptjs</code> or Web Crypto API for salting/hashing passwords before storage.
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-check-circle text-green-500 mt-1"></i>
+                                    <div class="text-sm">
+                                        <span class="font-semibold block text-gray-800">RBAC Middleware</span>
+                                        Custom Hono middleware to check <code>c.get('jwtPayload').role</code>.
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="flex-1 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <h4 class="text-xs font-bold uppercase text-gray-400 mb-3">Middleware Logic</h4>
+                            <pre class="text-xs font-mono text-slate-700 whitespace-pre-wrap">
+app.use('/admin/*', async (c, next) => {
+  const token = c.req.header('Authorization')
+  // 1. Verify Token
+  const payload = await verify(token, env.SECRET)
+  
+  // 2. Check Role
+  if (payload.role !== 'admin') {
+    return c.json({ error: 'Forbidden' }, 403)
+  }
+  
+  await next()
+})
+                            </pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="features" class="scroll-mt-10">
+                <h2 class="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                    <span class="text-primary">05</span> Functional Requirements
+                </h2>
+
+                <div class="space-y-6">
+                    <div class="border-l-4 border-blue-500 pl-4 py-1">
+                        <h3 class="font-bold text-lg text-gray-900">1. Product Catalog Management</h3>
+                        <p class="text-sm text-gray-600 mb-3">Public read access, Admin write access.</p>
+                        <div class="flex gap-2">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded font-mono">GET /products</span>
+                            <span class="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded font-mono">GET /products/:id</span>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-700 text-xs rounded font-mono"><i class="fa-solid fa-lock mr-1"></i>POST /admin/products</span>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-green-500 pl-4 py-1">
+                        <h3 class="font-bold text-lg text-gray-900">2. Persistent Cart (KV + D1)</h3>
+                        <p class="text-sm text-gray-600 mb-3">
+                            <strong>Hybrid Approach:</strong> Unauthenticated carts are stored in <strong>KV</strong> (fast, expires in 24h). When user logs in, cart is moved to <strong>D1</strong> (permanent).
+                        </p>
+                        <div class="flex gap-2">
+                            <span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded font-mono">POST /cart/items</span>
+                            <span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded font-mono">DELETE /cart/items/:id</span>
+                        </div>
+                    </div>
+
+                    <div class="border-l-4 border-purple-500 pl-4 py-1">
+                        <h3 class="font-bold text-lg text-gray-900">3. Order Processing (Transactional)</h3>
+                        <p class="text-sm text-gray-600 mb-3">
+                            Must use <strong>D1 Transactions</strong> (Batch execution) to ensure inventory is deducted <em>only if</em> the order is successfully created.
+                        </p>
+                        <div class="bg-gray-800 text-gray-300 p-3 rounded text-xs font-mono">
+                            const batch = await db.batch([<br>
+                            &nbsp;&nbsp;db.insert(orders).values(order),<br>
+                            &nbsp;&nbsp;db.update(products).set({ stock: sql`stock - 1` })<br>
+                            ])
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="api" class="scroll-mt-10">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="text-primary">06</span> Core API Endpoints
+                </h2>
+                <div class="overflow-hidden border border-gray-200 rounded-xl">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 text-gray-500 font-semibold border-b border-gray-200">
+                            <tr>
+                                <th class="p-4">Method</th>
+                                <th class="p-4">Endpoint</th>
+                                <th class="p-4">Auth</th>
+                                <th class="p-4">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 bg-white">
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4"><span class="px-2 py-1 rounded bg-green-100 text-green-700 font-mono font-bold text-xs">POST</span></td>
+                                <td class="p-4 font-mono text-slate-700">/auth/login</td>
+                                <td class="p-4"><span class="text-gray-400"><i class="fa-solid fa-lock-open"></i> Public</span></td>
+                                <td class="p-4 text-gray-600">Returns JWT Token.</td>
+                            </tr>
+                            
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4"><span class="px-2 py-1 rounded bg-blue-100 text-blue-700 font-mono font-bold text-xs">GET</span></td>
+                                <td class="p-4 font-mono text-slate-700">/products</td>
+                                <td class="p-4"><span class="text-gray-400"><i class="fa-solid fa-lock-open"></i> Public</span></td>
+                                <td class="p-4 text-gray-600">List all products with pagination.</td>
+                            </tr>
+                            
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4"><span class="px-2 py-1 rounded bg-yellow-100 text-yellow-700 font-mono font-bold text-xs">PUT</span></td>
+                                <td class="p-4 font-mono text-slate-700">/cart</td>
+                                <td class="p-4"><span class="text-orange-500"><i class="fa-solid fa-lock"></i> User</span></td>
+                                <td class="p-4 text-gray-600">Sync local storage cart to server.</td>
+                            </tr>
+
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4"><span class="px-2 py-1 rounded bg-green-100 text-green-700 font-mono font-bold text-xs">POST</span></td>
+                                <td class="p-4 font-mono text-slate-700">/checkout/initialize</td>
+                                <td class="p-4"><span class="text-orange-500"><i class="fa-solid fa-lock"></i> User</span></td>
+                                <td class="p-4 text-gray-600">Calculates total & initializes Paystack transaction. Returns Auth URL.</td>
+                            </tr>
+
+                            <tr class="hover:bg-gray-50">
+                                <td class="p-4"><span class="px-2 py-1 rounded bg-green-100 text-green-700 font-mono font-bold text-xs">POST</span></td>
+                                <td class="p-4 font-mono text-slate-700">/webhooks/paystack</td>
+                                <td class="p-4"><span class="text-purple-500"><i class="fa-solid fa-key"></i> Sig</span></td>
+                                <td class="p-4 text-gray-600">Listens for `charge.success`. Updates Order status.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="payments" class="scroll-mt-10 mb-20">
+                <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span class="text-primary">07</span> Payment Logic (Paystack)
+                </h2>
+                <div class="bg-sky-50 border border-sky-100 rounded-xl p-6">
+                    <p class="text-sky-900 mb-4 font-medium">We do not store credit cards. We use the Paystack Standard Checkout flow.</p>
+                    
+                    <div class="relative pl-8 space-y-8 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-sky-200">
+                        <div class="relative">
+                            <div class="absolute -left-[39px] w-6 h-6 bg-paystack rounded-full text-white flex items-center justify-center text-xs font-bold">1</div>
+                            <h4 class="font-bold text-sky-900">User Clicks "Checkout"</h4>
+                            <p class="text-sm text-sky-700 mt-1">Frontend sends cart ID to <code>/checkout/initialize</code>.</p>
+                        </div>
+                        
+                        <div class="relative">
+                            <div class="absolute -left-[39px] w-6 h-6 bg-paystack rounded-full text-white flex items-center justify-center text-xs font-bold">2</div>
+                            <h4 class="font-bold text-sky-900">Server Initializes Transaction</h4>
+                            <p class="text-sm text-sky-700 mt-1"><strong>Critical:</strong> Backend recalculates price from DB. Calls Paystack API with email & amount (NGN/GHS). Returns <code>authorization_url</code> and <code>access_code</code>.</p>
+                        </div>
+
+                        <div class="relative">
+                            <div class="absolute -left-[39px] w-6 h-6 bg-paystack rounded-full text-white flex items-center justify-center text-xs font-bold">3</div>
+                            <h4 class="font-bold text-sky-900">Client Completes Payment</h4>
+                            <p class="text-sm text-sky-700 mt-1">Frontend redirects user to Paystack's secure page (or uses Paystack Popup). Payment happens directly between User <-> Paystack.</p>
+                        </div>
+
+                         <div class="relative">
+                            <div class="absolute -left-[39px] w-6 h-6 bg-paystack rounded-full text-white flex items-center justify-center text-xs font-bold">4</div>
+                            <h4 class="font-bold text-sky-900">Webhook Confirmation</h4>
+                            <p class="text-sm text-sky-700 mt-1">Paystack calls our <code>/webhooks/paystack</code> endpoint. We verify the HMAC signature, check for <code>charge.success</code>, and mark Order as <code>PAID</code>.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        const navLinks = document.querySelectorAll('.sidebar-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.forEach(l => l.classList.remove('active', 'bg-orange-50', 'text-primary', 'border-r-4', 'border-primary'));
+                link.classList.add('active');
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

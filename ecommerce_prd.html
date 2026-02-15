@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Docs: HonoCart Headless</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#E64A19', 
+                        sidebar: '#0f172a',
+                        paystack: '#0BA4DB', /* Paystack Blue */
+                        method: {
+                            get: '#3b82f6',
+                            post: '#22c55e',
+                            put: '#f59e0b',
+                            delete: '#ef4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .method-badge { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; padding: 2px 6px; border-radius: 4px; }
+        .req-tab.active { border-bottom: 2px solid #E64A19; color: #E64A19; font-weight: 600; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased flex h-screen overflow-hidden">
+
+    <aside class="w-72 bg-sidebar text-slate-300 flex flex-col flex-shrink-0 z-20 shadow-xl">
+        <div class="p-6 border-b border-slate-800 flex items-center gap-3">
+            <div class="w-8 h-8 bg-brand rounded-lg flex items-center justify-center text-white font-bold shadow-lg shadow-orange-900/50">
+                <i class="fa-solid fa-code"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-white tracking-tight">HonoCart API</h1>
+                <p class="text-xs text-slate-500">v1.1.0 &bull; OAS 3.0</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-6 px-3 space-y-8">
+            <div>
+                <h3 class="px-3 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Getting Started</h3>
+                <ul class="space-y-1">
+                    <li><a href="#intro" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-slate-800 hover:text-white transition-colors text-sm"><i class="fa-solid fa-book w-4 text-center"></i> Introduction</a></li>
+                    <li><a href="#errors" class="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-slate-800 hover:text-white transition-colors text-sm"><i class="fa-solid fa-triangle-exclamation w-4 text-center"></i> Error Handling</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="px-3 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Authentication</h3>
+                <ul class="space-y-1">
+                    <li><a href="#auth-login" class="group flex items-center justify-between px-3 py-2 rounded-md hover:bg-slate-800 hover:text-white transition-colors text-sm">
+                        <span>Login</span>
+                        <span class="text-method-post bg-slate-900 px-1.5 py-0.5 rounded text-[10px]">POST</span>
+                    </a></li>
+                    <li><a href="#auth-register" class="group flex items-center justify-between px-3 py-2 rounded-md hover:bg-slate-800 hover:text-white transition-colors text-sm">
+                        <span>Register</span>
+                        <span class="text-method-post bg-slate-900 px-1.5 py-0.5 rounded text-[10px]">POST</span>
+                    </a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="px-3 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Products</h3>
+                <ul class="space-y-1">
+                    <li><a href="#prod-list" class="group flex items-center justify-between px-3 py-2 rounded-md hover:bg-slate-800 hover:text-white transition-colors text-sm">
+                        <span>List Products</span>
+                        <span class="text-method-get bg-slate-900 px-1.5 py-0.5 rounded text-[10px]">GET</span>
+                    </a></li>
+                    <li><a href="#prod-detail" class="group flex items-center justify-between px-3 py-2 rounded-md hover:bg-slate-800 hover:text-white transition-colors text-sm">
+                        <span>Get Product</span>
+                        <span class="text-method-get bg-slate-900 px-1.5 py-0.5 rounded text-[10px]">GET</span>
+                    </a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="px-3 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Cart & Checkout</h3>
+                <ul class="space-y-1">
+                    <li><a href="#cart-sync" class="group flex items-center justify-between px-3 py-2 rounded-md hover:bg-slate-800 hover:text-white transition-colors text-sm">
+                        <span>Sync Cart</span>
+                        <span class="text-method-put bg-slate-900 px-1.5 py-0.5 rounded text-[10px]">PUT</span>
+                    </a></li>
+                    <li><a href="#checkout-init" class="group flex items-center justify-between px-3 py-2 rounded-md hover:bg-slate-800 hover:text-white transition-colors text-sm">
+                        <span>Initialize Payment</span>
+                        <span class="text-method-post bg-slate-900 px-1.5 py-0.5 rounded text-[10px]">POST</span>
+                    </a></li>
+                </ul>
+            </div>
+        </nav>
+        
+        <div class="p-4 border-t border-slate-800 text-center">
+            <a href="#" class="block w-full py-2 bg-slate-800 text-slate-400 text-xs rounded hover:bg-slate-700 transition">Download OpenAPI Spec</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto scroll-smooth">
+        <div class="max-w-5xl mx-auto p-8 lg:p-12 space-y-16">
+
+            <section id="intro">
+                <div class="mb-6">
+                    <h1 class="text-4xl font-bold text-slate-900 mb-4">Introduction</h1>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        The HonoCart API is a RESTful service built on <strong>Cloudflare Workers</strong>. All data is stored in <strong>D1 (SQL)</strong> and <strong>KV (Cache)</strong>.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 bg-white border border-slate-200 rounded-lg shadow-sm">
+                        <div class="text-xs font-bold text-slate-400 uppercase mb-1">Base URL</div>
+                        <code class="text-sm text-slate-800 bg-slate-100 px-2 py-1 rounded">https://api.honocart.dev/v1</code>
+                    </div>
+                    <div class="p-4 bg-white border border-slate-200 rounded-lg shadow-sm">
+                        <div class="text-xs font-bold text-slate-400 uppercase mb-1">Content Type</div>
+                        <code class="text-sm text-slate-800 bg-slate-100 px-2 py-1 rounded">application/json</code>
+                    </div>
+                </div>
+            </section>
+
+            <hr class="border-slate-200">
+
+            <section>
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="px-2 py-1 rounded bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wide">Module</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Authentication</h2>
+                </div>
+
+                <div id="auth-login" class="mb-12 scroll-mt-24">
+                    <div class="flex items-start gap-4 mb-4">
+                        <span class="bg-method-post text-white method-badge mt-1.5">POST</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-900 font-mono">/auth/login</h3>
+                            <p class="text-slate-500 text-sm mt-1">Authenticate user and retrieve JWT token.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded-r-lg">
+                        <h4 class="text-xs font-bold text-blue-800 uppercase mb-1">Backend Logic</h4>
+                        <p class="text-sm text-blue-900 leading-relaxed">
+                            1. Validates email format using Zod.<br>
+                            2. Queries D1 `users` table.<br>
+                            3. Compares password hash using <code>bcrypt.compare()</code>.<br>
+                            4. Signs JWT with <code>Hono.env.JWT_SECRET</code> (Expires in 7 days).
+                        </p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-end border-b border-slate-200 pb-2">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Request Body</span>
+                                <span class="text-xs text-slate-400 font-mono">application/json</span>
+                            </div>
+                            <pre class="bg-slate-900 text-slate-50 p-4 rounded-lg text-xs overflow-x-auto">
+{
+  "email": "jane@example.com",
+  "password": "supersecretpassword"
+}</pre>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-end border-b border-slate-200 pb-2">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Response</span>
+                                <span class="text-xs text-green-600 font-bold font-mono">200 OK</span>
+                            </div>
+                            <pre class="bg-slate-900 text-slate-50 p-4 rounded-lg text-xs overflow-x-auto">
+{
+  "token": "eyJhbGciOiJIUzI1Ni...",
+  "user": {
+    "id": "u_829310",
+    "email": "jane@example.com",
+    "role": "customer"
+  }
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <hr class="border-slate-200">
+
+            <section>
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="px-2 py-1 rounded bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wide">Module</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Products</h2>
+                </div>
+
+                <div id="prod-list" class="mb-12 scroll-mt-24">
+                    <div class="flex items-start gap-4 mb-4">
+                        <span class="bg-method-get text-white method-badge mt-1.5">GET</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-900 font-mono">/products</h3>
+                            <p class="text-slate-500 text-sm mt-1">Fetch paginated list of products.</p>
+                        </div>
+                    </div>
+
+                     <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded-r-lg">
+                        <h4 class="text-xs font-bold text-blue-800 uppercase mb-1">Backend Logic</h4>
+                        <p class="text-sm text-blue-900 leading-relaxed">
+                            1. Checks <strong>KV Cache</strong> first for key `products_page_1`.<br>
+                            2. If cache miss, queries D1 database.<br>
+                            3. Saves result to KV (TTL: 5 minutes) to save DB costs.<br>
+                            4. Returns data.
+                        </p>
+                    </div>
+
+                    <div class="mb-6 border border-slate-200 rounded-lg overflow-hidden">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                                <tr>
+                                    <th class="px-4 py-3">Query Parameter</th>
+                                    <th class="px-4 py-3">Type</th>
+                                    <th class="px-4 py-3">Description</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white">
+                                <tr>
+                                    <td class="px-4 py-3 font-mono text-slate-700">limit</td>
+                                    <td class="px-4 py-3 text-slate-500">int</td>
+                                    <td class="px-4 py-3">Max items (default: 20)</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-4 py-3 font-mono text-slate-700">offset</td>
+                                    <td class="px-4 py-3 text-slate-500">int</td>
+                                    <td class="px-4 py-3">Pagination offset (default: 0)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-end border-b border-slate-200 pb-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Response</span>
+                            <span class="text-xs text-green-600 font-bold font-mono">200 OK</span>
+                        </div>
+                        <pre class="bg-slate-900 text-slate-50 p-4 rounded-lg text-xs overflow-x-auto">
+{
+  "data": [
+    {
+      "id": "prod_001",
+      "name": "Classic T-Shirt",
+      "price_cents": 2500,
+      "stock": 100,
+      "images": ["url1.jpg", "url2.jpg"]
+    }
+  ],
+  "meta": {
+    "total": 45,
+    "page": 1
+  }
+}</pre>
+                    </div>
+                </div>
+            </section>
+
+            <hr class="border-slate-200">
+
+            <section>
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="px-2 py-1 rounded bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wide">Module</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Checkout Flow</h2>
+                </div>
+
+                <div id="cart-sync" class="mb-12 scroll-mt-24">
+                    <div class="flex items-start gap-4 mb-4">
+                        <span class="bg-method-put text-white method-badge mt-1.5">PUT</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-900 font-mono">/cart</h3>
+                            <p class="text-slate-500 text-sm mt-1">Sync local cart state with server.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 bg-yellow-50 text-yellow-800 text-sm rounded-lg border border-yellow-200 mb-6">
+                        <i class="fa-solid fa-lightbulb mr-2"></i>
+                        <strong>Why PUT?</strong> We treat the cart as a single document. The frontend sends the <em>entire</em> cart array, and the backend replaces the stored version. This avoids "race conditions".
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-end border-b border-slate-200 pb-2">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Request Body</span>
+                            </div>
+                            <pre class="bg-slate-900 text-slate-50 p-4 rounded-lg text-xs overflow-x-auto">
+{
+  "items": [
+    { "productId": "prod_001", "quantity": 2 },
+    { "productId": "prod_005", "quantity": 1 }
+  ]
+}</pre>
+                        </div>
+                         <div class="space-y-2">
+                            <div class="flex justify-between items-end border-b border-slate-200 pb-2">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Response</span>
+                            </div>
+                            <pre class="bg-slate-900 text-slate-50 p-4 rounded-lg text-xs overflow-x-auto">
+{
+  "success": true,
+  "cartId": "cart_abc123",
+  "itemCount": 3
+}</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="checkout-init" class="mb-12 scroll-mt-24">
+                    <div class="flex items-start gap-4 mb-4">
+                        <span class="bg-method-post text-white method-badge mt-1.5">POST</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-900 font-mono">/checkout/initialize</h3>
+                            <p class="text-slate-500 text-sm mt-1">Initialize Paystack transaction.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded-r-lg">
+                        <h4 class="text-xs font-bold text-blue-800 uppercase mb-1">Critical Security Logic</h4>
+                        <p class="text-sm text-blue-900 leading-relaxed">
+                            1. Recovers `cart` from database using user ID.<br>
+                            2. <strong>Re-fetches prices</strong> from `products` table (Ignore frontend prices).<br>
+                            3. Calculates `total_cents` (NGN/GHS/USD).<br>
+                            4. Calls `paystack.transaction.initialize({ email, amount: total_cents })`.<br>
+                            5. Returns `authorization_url` for frontend redirection.
+                        </p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-end border-b border-slate-200 pb-2">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Request Body</span>
+                            </div>
+                            <pre class="bg-slate-900 text-slate-50 p-4 rounded-lg text-xs overflow-x-auto">
+{
+  "email": "user@email.com",
+  "currency": "NGN" 
+  // No amount sent here!
+}</pre>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-end border-b border-slate-200 pb-2">
+                                <span class="text-xs font-bold text-slate-500 uppercase">Response</span>
+                            </div>
+                            <pre class="bg-slate-900 text-slate-50 p-4 rounded-lg text-xs overflow-x-auto">
+{
+  "status": true,
+  "message": "Authorization URL created",
+  "data": {
+    "authorization_url": "https://checkout.paystack.com/...",
+    "access_code": "0peioxfhpn",
+    "reference": "7dk7293js9"
+  }
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             <section>
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="px-2 py-1 rounded bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wide">Module</span>
+                    <h2 class="text-2xl font-bold text-slate-900">Webhooks</h2>
+                </div>
+
+                <div id="webhook-paystack" class="mb-12 scroll-mt-24">
+                    <div class="flex items-start gap-4 mb-4">
+                        <span class="bg-method-post text-white method-badge mt-1.5">POST</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-900 font-mono">/webhooks/paystack</h3>
+                            <p class="text-slate-500 text-sm mt-1">Handle async payment events.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-100 p-4 rounded-lg text-sm text-slate-700 mb-6">
+                        <p class="font-bold mb-2">Signature Verification:</p>
+                        This endpoint expects the <code>x-paystack-signature</code> header. The raw body is validated using HMAC SHA512 with your <code>PAYSTACK_SECRET_KEY</code> to prevent spoofing.
+                    </div>
+
+                    <h4 class="text-sm font-bold text-slate-900 mb-2">Handled Events</h4>
+                    <ul class="list-disc list-inside text-sm text-slate-600 space-y-1 mb-6">
+                        <li><code>charge.success</code>: Verifies amount paid matches order total. Updates order status to 'PAID'.</li>
+                        <li><code>transfer.success</code>: (Optional) If you are doing split payments.</li>
+                    </ul>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-end border-b border-slate-200 pb-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Payload Example</span>
+                        </div>
+                        <pre class="bg-slate-900 text-slate-50 p-4 rounded-lg text-xs overflow-x-auto">
+{
+  "event": "charge.success",
+  "data": {
+    "id": 302961,
+    "domain": "live",
+    "status": "success",
+    "reference": "7dk7293js9",
+    "amount": 50000,
+    "customer": {
+      "email": "customer@email.com"
+    }
+  }
+}</pre>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+</body>
+</html>
